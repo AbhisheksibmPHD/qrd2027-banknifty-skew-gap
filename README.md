@@ -18,7 +18,7 @@ NSE changed the bhavcopy format on 8 July 2024. `iv.py` takes each trading date 
 
 Create `work/nse` and `work/audit` in the repository root, then:
 
-1. In `work/nse`: `python ../../code/nse/dl.py` downloads the bhavcopy files into `days/`.
+1. In `work/nse`: `python ../../code/nse/dl.py 2010-01-01 2026-12-18 8 7200` downloads the bhavcopy files into `days/`. The arguments are the first date, the last date, the number of parallel downloads and a time limit in seconds; run it again to continue.
 2. In `work/nse`: `python ../../code/nse/iv.py YEAR` for each year 2010 to 2026, then `make_30d.py`, `pcp.py` and `pcp2.py` (add `code/nse` to `PYTHONPATH` for `agg.py`).
 3. In `work/audit`: `load.py`, `audit4.py`, `audit7.py` and `build_ds.py` (Bloomberg panel, weights, controls), then `integrity.py`.
 4. In `work/audit`: `an1.py` (gap series), `an20.py` and `an21.py` (reconciliation, liquidity, realised correlation), `an4.py`, `an5.py`, `an6.py`, `an7.py`, `an18.py`, `an19.py`, then `final_all.py`, `robust_final.py` and `figs_final.py`.
