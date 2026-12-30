@@ -4,6 +4,7 @@ def load_year(y):
     fs=sorted(glob.glob(f"days/{y}*.csv.gz"))
     df=pd.concat([pd.read_csv(f,dtype=str).assign(_file=os.path.basename(f)) for f in fs],ignore_index=True)
     for c in ("strike","close","settle","contracts","oi","und"): df[c]=pd.to_numeric(df[c],errors="coerce")
+    df["sym"]=df["sym"].replace({"IDFCBANK":"IDFCFIRSTB"})  # IDFC Bank was renamed IDFC First Bank; its NSE symbol changed on 16 January 2019
     # trading date from the file name (YYYYMMDD); expiry strings are either ISO (UDiFF files from 8 July 2024) or dd-Mon-yyyy
     df["date"]=pd.to_datetime(df["_file"].str.extract(r"(\d{8})")[0],format="%Y%m%d")
     df["exp"]=pd.to_datetime(df["exp"],format="mixed",dayfirst=False,errors="coerce")
