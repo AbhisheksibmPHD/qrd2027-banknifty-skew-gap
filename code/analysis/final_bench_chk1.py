@@ -1,4 +1,4 @@
-# Locates the bootstrap draw whose fit did not converge (NSE, AR(1), seed 11) and refits it with other optimisers.
+# Looks for bootstrap draws whose fit did not converge (NSE, AR(1), seed 11) and refits the first one with other optimisers. With the data of 30 December 2026 every draw converges.
 import pickle, json, warnings, numpy as np, pandas as pd
 warnings.simplefilter("ignore")
 from statsmodels.tsa.statespace.structural import UnobservedComponents as UC
@@ -14,6 +14,8 @@ for i in range(499):
     ys = pd.Series(mu + u[200:], index=g); ys[mask] = np.nan
     a, b, lr, bd = pair(ys, 1)
     if bd: out = (i, ys, a, b, lr); break
+if out is None:
+    print("every bootstrap draw converged"); json.dump({"draw": None}, open("final_bench_chk1.json", "w")); raise SystemExit
 i, ys, a, b, lr = out
 print("draw", i, "LR", lr, "const converged", a.mle_retvals.get("converged"), "ll converged", b.mle_retvals.get("converged"), "llf", a.llf, b.llf)
 best = {}
@@ -26,5 +28,5 @@ for kind, ref in (("const", a), ("ll", b)):
                 res.append((float(r.llf), meth + ("" if sp is None else "+start"), bool(r.mle_retvals.get("converged", True))))
             except Exception as ex: res.append((float("nan"), meth, str(ex)[:30]))
     best[kind] = max(x[0] for x in res if x[0] == x[0]); print(kind, [ (round(x[0],4),)+tuple(x[1:]) for x in res])
-lr2 = 2 * (best["ll"] - best["const"]); print("best-of-all LR for this draw:", lr2, "observed LR 11.8249")
+lr2 = 2 * (best["ll"] - best["const"]); print("best-of-all LR for this draw:", lr2)
 json.dump({"draw": i, "LR_ucfit": lr, "LR_best": lr2}, open("final_bench_chk1.json", "w"))

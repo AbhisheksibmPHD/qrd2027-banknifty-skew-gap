@@ -1,5 +1,5 @@
 import pickle, sys, warnings, numpy as np, pandas as pd, statsmodels.api as sm, glob
-warnings.filterwarnings("ignore"); sys.path.insert(0,"../nse"); from agg import agg
+warnings.filterwarnings("ignore"); sys.path.insert(0,"../../code/nse"); from agg import agg
 add={"CORPBANK":"CRPBK","ORIENTBANK":"OBC","SYNDIBANK":"SNDB"}
 parts=[]
 for f in sorted(glob.glob("../nse/iv_*.pkl")):

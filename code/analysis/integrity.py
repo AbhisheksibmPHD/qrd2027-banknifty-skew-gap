@@ -1,7 +1,7 @@
 # Data-integrity checks run before any result is used
 import glob, gzip, os, re, pickle, pandas as pd, numpy as np
 P=lambda *a:print(*a,flush=True)
-files=sorted(glob.glob("days/*.csv.gz"))
+files=sorted(glob.glob("../nse/days/*.csv.gz"))
 bad=[]; rows=[]
 for f in files:
     d=pd.read_csv(f,dtype=str,usecols=["date","exp","inst","sym"])
