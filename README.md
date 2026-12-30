@@ -12,20 +12,20 @@ Code for "Do index options price what their members price? Common and bank-speci
 
 Place the Bloomberg workbooks named in `code/analysis/load.py` in `data/bloomberg/`. For the index and each bank they hold daily `PX_LAST`, `CUR_MKT_CAP`, free-float shares and `30DAY_IMPVOL_90.0%MNY_DF`, `_95.0%`, `_100.0%`, `_105.0%` and `_110.0%`, exported with the Bloomberg Excel add-in, and one sheet holds the market series such as India VIX. Without them only the NSE-based parts can be rebuilt. The membership file is not distributed, and `build_ds.py` and `an16.py` expect a file with the layout given in the table.
 
-NSE changed the bhavcopy format on 8 July 2024. `iv.py` takes each trading date from the file name (YYYYMMDD) and parses expiry dates in both formats; `integrity.py` checks dates, monthly file counts, duplicates and expiry order before any estimation.
+IDFC Bank was renamed IDFC First Bank and its NSE symbol changed from IDFCBANK to IDFCFIRSTB on 16 January 2019; `iv.py` joins the two series. NSE changed the bhavcopy format on 8 July 2024. `iv.py` takes each trading date from the file name (YYYYMMDD) and parses expiry dates in both formats; `integrity.py` checks dates, monthly file counts, duplicates and expiry order before any estimation.
 
 ## Steps
 
-Create `work/nse` and `work/audit` in the repository root, then:
+In the repository root create `work/nse` and `work/audit/figures`, and copy the scripts of `code/analysis` into `work/audit`, because some of them read each other as text. Set `PYTHONPATH` to `../../code/nse:../../code/analysis`. Then:
 
 1. In `work/nse`: `python ../../code/nse/dl.py 2010-01-01 2026-12-18 8 7200` downloads the bhavcopy files into `days/`. The arguments are the first date, the last date, the number of parallel downloads and a time limit in seconds; run it again to continue.
-2. In `work/nse`: `python ../../code/nse/iv.py YEAR` for each year 2010 to 2026, then `make_30d.py`, `pcp.py` and `pcp2.py` (add `code/nse` to `PYTHONPATH` for `agg.py`).
+2. In `work/nse`: `python ../../code/nse/iv.py YEAR` for each year 2010 to 2026, then `make_30d.py`, `pcp.py` and `pcp2.py` from the same folder of code.
 3. In `work/audit`: `load.py`, `audit4.py`, `audit7.py` and `build_ds.py` (Bloomberg panel, weights, controls), then `integrity.py`.
 4. In `work/audit`: `an1.py` (gap series), `an20.py` and `an21.py` (reconciliation, liquidity, realised correlation), `an4.py`, `an5.py`, `an6.py`, `an7.py`, `an18.py`, `an19.py`, then `final_all.py`, `robust_final.py` and `figs_final.py`.
-5. In `work/audit`: `final_review.py`, `final_review2.py`, `final_contrib.py`, `final_law.py`, `final_law2.py`, `final_owner.py`, `final_support.py`, `final_support2.py`, `figs_owner.py`, `final_guarantee.py`, `final_covid.py`, `final_growth.py`, `final_share.py`, `final_share2.py`, `final_share3.py`, `final_share4.py`, `final_bench.py`, `final_bench_fig.py`, `final_bench_diag.py`, `final_bench_diag2.py`, `final_bench_diag3.py`, `final_bench_chk1.py` and `ucfit.py`.
-6. In `work/audit`: `final_ref1.py` (split with option-implied correlations), `final_ref2.py` (instrumental variables), `final_ref5.py` (forms of the implied correlation), `final_ref3.py` (joint model of the two sources, class in `biv.py`), `final_ref7.py`, `final_ref4.py`, then `python final_ref3_boot.py par 499`, `python final_ref3_boot.py res 499` and `python final_ref3_boot.py res 499 4 implied` (bootstrap tests, about 25 minutes each).
+5. In `work/audit`: `final_review.py`, `final_review2.py`, `final_contrib.py`, `final_law.py`, `final_law2.py`, `final_owner.py`, `final_support.py`, `final_support2.py`, `figs_owner.py`, `final_guarantee.py`, `final_covid.py`, `final_growth.py`, `final_share.py`, `final_share2.py`, `final_share3.py`, `final_share4.py`, `appendix_ic.py`, `final_bench.py`, `final_bench_fig.py`, `final_bench_diag.py`, `final_bench_diag2.py`, `final_bench_chk1.py`, and `final_bench_diag3.py` once with the argument `NSE` and once with `BBG` (`ucfit.py` holds the model fits).
+6. In `work/audit`: `final_ref1.py` (split with option-implied correlations), `final_ref2.py` (instrumental variables), `final_ref5.py` (forms of the implied correlation), `final_ref3.py` (joint model of the two sources, class in `biv.py`), `final_ref7.py`, `final_ref4.py`, `final_ref8.py` (cross terms, equal shares, Clark–West statistics, missing banks, free float), then `python final_ref3_boot.py par 499`, `python final_ref3_boot.py res 499` and `python final_ref3_boot.py res 499 4 implied` (bootstrap tests, about 25 minutes each).
 
-Run every analysis script with `work/audit` as the current folder and `code/analysis` on `PYTHONPATH`.
+Run every analysis script with `work/audit` as the current folder. The whole sequence was last run from this folder layout on 30 December 2026, from the raw files to the results of the paper.
 
 ## Where each result comes from
 
@@ -44,8 +44,9 @@ Run every analysis script with `work/audit` as the current folder and `code/anal
 | Table 12 | `robust_final.py`; liquidity screens with equal weights from `an20.py` |
 | Table E3, option-implied rows of Tables 5 and 7, ownership shares with implied correlations | `final_ref1.py`, `final_ref5.py`; hand check and detectable effects in `final_ref4.py` |
 | Instrumented coefficient in Table 5 | `final_ref2.py` |
+| Tables E6 and E7, Clark–West panels of Table E8, missing banks and free float in Section 7 | `final_ref8.py` |
 | Tables E4 and E5, joint model in Section 6.7 | `biv.py`, `final_ref3.py`, `final_ref3_boot.py`, `final_ref7.py` |
-| Tables 10, 11, E1 and E2, Figure 4 | `final_bench.py` (benchmark models, state-space fits, forecasts and bootstrap; writes `final_bench.json`), `ucfit.py` (model fits), `final_bench_fig.py` (Figure 4), `final_bench_diag.py`, `final_bench_diag2.py` and `final_bench_diag3.py` (residual checks and bootstrap by autoregressive order), `final_bench_chk1.py` (refits the one bootstrap draw that did not converge). All read `share_series.pkl`, which `final_share.py` writes. |
+| Tables 10, 11, E1 and E2, Diebold–Mariano panels of Table E8, Figure 4 | `final_bench.py` (benchmark models, state-space fits, forecasts and bootstrap; writes `final_bench.json`), `ucfit.py` (model fits), `final_bench_fig.py` (Figure 4), `final_bench_diag.py`, `final_bench_diag2.py` and `final_bench_diag3.py` (residual checks and bootstrap by autoregressive order), `final_bench_chk1.py` (looks for bootstrap draws that did not converge; there are none). All read `share_series.pkl`, which `final_share.py` writes. |
 | Realised and implied correlation series | `an21.py` (writes `realised.pkl`) |
 | Three small former members (Section 4.3) | `an19.py` |
 | Tables A3 and B2, 312 placebo dates and one-sided placebo shares | `final_review.py` |
